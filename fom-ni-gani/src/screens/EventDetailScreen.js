@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, ScrollView, TouchableOpacity, StyleSheet, Alert, Linking } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Image, StyleSheet, Alert, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { EVENTS } from '../data/events';
 import { formatRange, formatPrice, formatDayLabel, formatTime } from '../utils/format';
@@ -43,6 +43,10 @@ export default function EventDetailScreen({ route, navigation }) {
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }}>
         {/* Hero */}
         <View style={[styles.hero, { backgroundColor: event.imageTone }]}>
+          {event.image && (
+            <Image source={{ uri: event.image }} style={StyleSheet.absoluteFill} resizeMode="cover" />
+          )}
+          <View style={styles.heroScrim} />
           <TouchableOpacity style={styles.back} onPress={() => navigation.goBack()}>
             <Text style={styles.backText}>←</Text>
           </TouchableOpacity>
@@ -59,7 +63,7 @@ export default function EventDetailScreen({ route, navigation }) {
             <View>
               <Text style={styles.priceLabel}>Ticket price</Text>
               <Text style={[styles.price, event.priceKES === 0 && { color: colors.free }]}>
-                {formatPrice(event.priceKES)}
+                {formatPrice(event)}
               </Text>
             </View>
             <TouchableOpacity
@@ -130,7 +134,8 @@ const infoStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
-  hero: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg },
+  hero: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 24, borderBottomLeftRadius: radius.lg, borderBottomRightRadius: radius.lg, overflow: 'hidden', minHeight: 170 },
+  heroScrim: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(10,10,20,0.45)' },
   back: {
     width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.25)',
     alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start', marginBottom: 16,

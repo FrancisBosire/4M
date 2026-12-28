@@ -124,7 +124,7 @@ export default function DiscoverScreen({ navigation }) {
       </View>
 
       <Text style={styles.count}>
-        {results.length} event{results.length === 1 ? '' : 's'} near you
+        {results.length} event{results.length === 1 ? '' : 's'} near you · live HustleSasa listings ✓
       </Text>
 
       <FlatList

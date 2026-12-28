@@ -1,3 +1,5 @@
+import { HUSTLESASA_EVENTS, GENERATED_AT } from './events.generated';
+
 // Seed event catalogue for Nairobi, aggregated from sources like HustleSasa.
 // In production this would come from a backend/API that scrapes or partners
 // with HustleSasa, IG events pages, Buni.fm, etc. Each event keeps its
@@ -15,6 +17,7 @@ export const CATEGORIES = [
 ];
 
 export const AREAS = [
+  // Nairobi neighbourhoods (v1 focus)
   'Westlands',
   'CBD / Downtown',
   'Kilimani',
@@ -25,6 +28,14 @@ export const AREAS = [
   'Lavington',
   'Runda',
   'Kigali',
+  'South C',
+  'Lower Kabete',
+  'Parklands',
+  'Ngong / Tigoni',
+  'Mombasa Island',
+  'Kilifi',
+  'Diani',
+  'Accra',
 ];
 
 export const SOURCES = ['HustleSasa', 'IG: Nairobi Events', 'Buni.fm', 'Giggalaxy', 'Eventerella'];
@@ -36,7 +47,7 @@ const daysFromNow = (n, h = 19) => {
   return d.toISOString();
 };
 
-export const EVENTS = [
+const EVENTS_CURATED = [
   {
     id: 'ev-001',
     title: 'Oscen Njuguna Live: "Form Ni Gani?" Tour',
@@ -310,3 +321,16 @@ export const EVENTS = [
     tags: ['tasting', 'class', '21+'],
   },
 ];
+
+// ---- Merge real HustleSasa listings (scraped seed) ------------------------
+// Regenerate with: python3 scripts/scrape-hustlesasa.py
+
+const isLive = (iso) => iso && new Date(iso).getTime() > Date.now();
+
+// Real listings first; curated fallbacks only if a source ever goes stale.
+export const EVENTS = [
+  ...HUSTLESASA_EVENTS.filter((e) => isLive(e.startsAt)),
+  ...EVENTS_CURATED.filter((e) => isLive(e.startsAt)),
+];
+
+export const DATA_GENERATED_AT = GENERATED_AT;

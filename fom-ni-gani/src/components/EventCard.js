@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StyleSheet } from 'react-native';
 import { colors, radius } from '../theme';
 import { formatDayLabel, formatPrice } from '../utils/format';
 
@@ -28,10 +28,14 @@ export function EventCard({ event, onPress, onToggleSave, saved }) {
       onPress={onPress}
       activeOpacity={0.85}
       accessibilityRole="button"
-      accessibilityLabel={`${event.title}, ${formatPrice(event.priceKES)}`}
+      accessibilityLabel={`${event.title}, ${formatPrice(event)}`}
     >
       <View style={[styles.thumb, { backgroundColor: event.imageTone }]}>
-        <Text style={styles.thumbEmoji}>{EMOJI_BY_CATEGORY[event.category] || '📍'}</Text>
+        {event.image ? (
+          <Image source={{ uri: event.image }} style={styles.thumbImg} resizeMode="cover" />
+        ) : (
+          <Text style={styles.thumbEmoji}>{EMOJI_BY_CATEGORY[event.category] || '📍'}</Text>
+        )}
         <View style={styles.dayBadge}>
           <Text style={styles.dayBadgeText}>{shortDay(event.startsAt)}</Text>
         </View>
@@ -50,7 +54,7 @@ export function EventCard({ event, onPress, onToggleSave, saved }) {
         </Text>
         <View style={styles.rowBottom}>
           <Text style={[styles.price, event.priceKES === 0 && styles.priceFree]}>
-            {formatPrice(event.priceKES)}
+            {formatPrice(event)}
           </Text>
           <TouchableOpacity
             hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -97,7 +101,11 @@ const styles = StyleSheet.create({
     width: 96,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+    borderTopLeftRadius: radius.md,
+    borderBottomLeftRadius: radius.md,
   },
+  thumbImg: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
   thumbEmoji: { fontSize: 34 },
   dayBadge: {
     position: 'absolute',

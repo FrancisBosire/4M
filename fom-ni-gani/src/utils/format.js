@@ -3,8 +3,15 @@
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-export const formatPrice = (kes) =>
-  kes === 0 ? 'FREE' : `KES ${Number(kes).toLocaleString('en-KE')}`;
+export const formatPrice = (event) => {
+  const e = typeof event === 'object' ? event : { priceKES: event };
+  if (!e.priceKES) return 'FREE';
+  const base = `KES ${Math.round(e.priceKES).toLocaleString('en-KE')}`;
+  if (e.originalPrice && !String(e.originalPrice).startsWith('Free')) {
+    return `${base} · ${e.originalPrice}`; // e.g. "KES 7,000 · 100 GHS"
+  }
+  return base;
+};
 
 export const formatDayLabel = (iso) => {
   const d = new Date(iso);
@@ -102,7 +109,7 @@ export const filterEvents = (events, f) =>
     if (!matchesPrice(e, f.price || 'any')) return false;
     if (f.query) {
       const q = f.query.toLowerCase();
-      const hay = `${e.title} ${e.venue} ${e.description} ${e.tags.join(' ')}`.toLowerCase();
+      const hay = `${e.title} ${e.venue} ${e.city || ''} ${e.description} ${(e.tags || []).join(' ')}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
